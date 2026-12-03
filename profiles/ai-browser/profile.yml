@@ -11,3 +11,5 @@ scripts:
     when: build
   - file: setup-browser-harness-mcp.sh
     when: start
+  - file: chromium-cdp.sh
+    when: service

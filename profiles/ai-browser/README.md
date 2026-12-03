@@ -50,6 +50,12 @@ Al arrancar el contenedor por primera vez, el script de inicio (`setup-browser-h
 
 De esta manera, cualquier agente que se ejecute dentro del proyecto detecta y utiliza las herramientas de navegación de `browser-harness` sin configuración manual adicional.
 
+### Servicio automático de Chromium CDP (`9222`)
+
+En cada arranque del contenedor, el servicio `chromium-cdp.sh` (`when: service`) levanta:
+- `/usr/bin/chromium` en modo `--headless=new` escuchando CDP en `127.0.0.1:9222` con perfil persistente en `~/.config/chromium`.
+- Un puente TCP liviano en la IP interna (`eth0`) del contenedor (`<IP>:9222` → `127.0.0.1:9222`), permitiendo conectarse tanto vía `devcontainer-cli agent forward 9222` como mediante `compose.ports` (por ejemplo, `"100.x.y.z:9222:9222"` en Tailscale).
+
 ---
 
 ## Uso dentro del contenedor
@@ -85,8 +91,9 @@ browser = p.chromium.launch(
 
 ## Diagnóstico
 
-Si necesitas verificar el log del script de configuración inicial:
+Si necesitas verificar el log del script de configuración inicial o del servicio CDP:
 
 ```bash
 devcontainer-cli agent exec -- cat ~/.post-script-state/90-custom-setup-browser-harness-mcp.sh.log
+devcontainer-cli agent exec -- cat ~/.post-script-state/custom-chromium-cdp.sh.log
 ```
