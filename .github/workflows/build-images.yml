@@ -13,6 +13,10 @@ on:
       - 'profiles/**'
       - '!profiles/**/README.md'
       - '.github/workflows/build-images.yml'
+  # Weekly rebuild of every image, so each one picks up base-image security updates and the
+  # latest releases its scripts install (e.g. capy-web), even when nothing changed here.
+  schedule:
+    - cron: "0 6 * * 1"
   workflow_dispatch:
     inputs:
       profile_filter:
