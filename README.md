@@ -13,7 +13,7 @@ Cada perfil en `profiles/<id>/` define sus módulos, scripts de ciclo de vida (`
 | **`ai-browser`** | `ghcr.io/joacohbc/ai-browser:latest` | Python (`uv`), Node.js, pnpm, Chromium headless, GitHub CLI y **Browser Harness MCP** preconfigurado (`.claude`, `.agent`, `.cursor`). | [Ver guía](profiles/ai-browser/README.md) |
 | **`agy-remote`** | `ghcr.io/joacohbc/agy-remote:latest` | Python (`uv`), SQLite, Node.js, pnpm, GitHub CLI, **Antigravity CLI** y Cloudflared para sesiones remotas (`agy remote-control serve`). | [Ver guía](profiles/agy-remote/README.md) |
 | **`nlm`** | `ghcr.io/joacohbc/nlm:latest` | Python (`uv`), Node.js, pnpm, GitHub CLI, Cloudflared y servidor **NotebookLM MCP** remoto (`notebooklm-py[mcp,headless,markdown]`) en HTTP (`:9420`). | [Ver guía](profiles/nlm/README.md) |
-| **`capy-web`** | `ghcr.io/joacohbc/capy-web:latest` | **capy-web** (última release de capy): terminales persistentes, agentes, editor y git en el navegador, levantado al iniciar (`:7474`), con el log y la URL en `~/.post-script-state`. | [Ver guía](profiles/capy-web/README.md) |
+| **`capy-web`** | `ghcr.io/joacohbc/capy-web:latest` | **capy-web** (última release de capy, con su `install.sh --web`): terminales persistentes, agentes, editor y git en el navegador, levantado al iniciar (`:7474`). | [Ver guía](profiles/capy-web/README.md) |
 
 ---
 

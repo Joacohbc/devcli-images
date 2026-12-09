@@ -2,11 +2,8 @@ id: capy-web
 label: "capy-web — capy en el navegador"
 modules:
   - github-cli
-  - cloudflared
 scripts:
   - file: install-capy-web.sh
     when: build
-  - file: setup-capy-web.sh
-    when: manual
   - file: capy-web.sh
     when: service
