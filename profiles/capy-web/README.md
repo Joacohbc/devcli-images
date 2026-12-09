@@ -1,6 +1,6 @@
 # Imagen `capy-web` — capy en el navegador
 
-Entorno listo que ejecuta **[capy-web](https://github.com/Joacohbc/capy)**: la interfaz de capy (terminales persistentes, agentes, editor, git, Spaces) servida a un navegador desde el contenedor. No compila nada: en el build descarga la **última release** de capy (`capy-web-<versión>-linux-<arch>.tar.gz`, estático), verifica su `sha256` e instala `capy-web`, `capyd` y la interfaz en `~/.local`. Al iniciar el contenedor levanta la web sola y deja en el log la URL con el token.
+Entorno listo que ejecuta **[capy-web](https://github.com/Joacohbc/capy)**: la interfaz de capy (terminales persistentes, agentes, editor, git, Spaces) servida a un navegador desde el contenedor. No compila nada: **cada vez que inicia el contenedor** busca la **última release** de capy (`capy-web-<versión>-linux-<arch>.tar.gz`, estático), y si es más nueva que la instalada la descarga, verifica su `sha256` e instala `capy-web`, `capyd` y la interfaz en `~/.local`. Después levanta la web sola y deja en el log la URL con el token. Sin red arranca con la versión que ya tenga (la imagen trae una preinstalada en el build).
 
 - **Imagen en GHCR:** `ghcr.io/joacohbc/capy-web:latest`
 - **Módulos incluidos:** `github-cli`, `cloudflared`
@@ -56,7 +56,7 @@ devcontainer-cli agent exec -- tail -f ~/.post-script-state/custom-capy-web.sh.l
 
 ## Configuración
 
-Al primer inicio el servicio `capy-web.sh` crea `~/.config/capy-web/web.env` (`0600`) con un token aleatorio fijo, así una pestaña abierta sobrevive a los reinicios. Para cambiar el puerto, regenerar el token, actualizar a la última versión de capy o configurar Cloudflare Tunnel:
+Al primer inicio el servicio `capy-web.sh` crea `~/.config/capy-web/web.env` (`0600`) con un token aleatorio fijo, así una pestaña abierta sobrevive a los reinicios. Para cambiar el puerto, regenerar el token o configurar Cloudflare Tunnel (reiniciar el servicio también trae la última versión de capy):
 
 ```bash
 devcontainer-cli access ssh
@@ -72,7 +72,7 @@ Variables reconocidas por el servicio (en `web.env` o en el entorno del contened
 | `CAPY_WEB_TOKEN` | generado | Token (al menos 16 caracteres `[A-Za-z0-9_-]`) |
 | `CF_TUNNEL_TOKEN` | — | Si está, inicia `cloudflared tunnel run` (ruta del túnel a `http://localhost:7474`) |
 
-Para instalar otra versión de capy dentro del contenedor (y `CAPY_REPO` para un fork): `CAPY_VERSION=v0.18.0 ~/post-script/custom-install-capy-web.sh`, y después reinicia el servicio con el asistente.
+Para fijar una versión en lugar de la última, define `CAPY_VERSION=v0.18.1` (y `CAPY_REPO` para un fork) en el entorno del contenedor o en `~/.config/capy-web/web.env`.
 
 ---
 

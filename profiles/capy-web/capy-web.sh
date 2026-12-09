@@ -8,11 +8,6 @@ CONF_DIR="${HOME}/.config/capy-web"
 ENV_FILE="${CONF_DIR}/web.env"
 URL_FILE="${HOME}/capy-web.url"
 
-# Si ~/.local se montó como volumen vacío, instalar de nuevo.
-if ! command -v capy-web >/dev/null 2>&1 || [ ! -f "${HOME}/.local/share/capy/dist/index.html" ]; then
-  bash "${HOME}/post-script/custom-install-capy-web.sh"
-fi
-
 umask 077
 mkdir -p "${CONF_DIR}"
 if [ -f "${ENV_FILE}" ]; then
@@ -20,6 +15,17 @@ if [ -f "${ENV_FILE}" ]; then
   # shellcheck disable=SC1090
   . "${ENV_FILE}"
   set +a
+fi
+
+# En cada inicio: la última release de capy (o CAPY_VERSION), si no es la instalada. Sin red o
+# si GitHub falla se arranca con la versión que haya; solo sin ninguna instalada no hay web.
+if ! bash "${HOME}/post-script/custom-install-capy-web.sh"; then
+  if command -v capy-web >/dev/null 2>&1 && [ -f "${HOME}/.local/share/capy/dist/index.html" ]; then
+    echo "==> No se pudo actualizar; se usa la versión instalada"
+  else
+    echo "capy-web: no hay ninguna versión instalada y no se pudo descargar" >&2
+    exit 1
+  fi
 fi
 
 # Token fijo y persistente (así una pestaña abierta sobrevive a reinicios); se genera una vez.

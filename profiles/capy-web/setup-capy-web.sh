@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Asistente manual: muestra la URL, permite regenerar el token, cambiar el puerto, actualizar a la
-# última versión y configurar Cloudflare Tunnel; después reinicia el servicio.
+# Asistente manual: muestra la URL, permite regenerar el token, cambiar el puerto y configurar
+# Cloudflare Tunnel; después reinicia el servicio (que a su vez trae la última versión de capy).
 set -euo pipefail
 
 CONF_DIR="${HOME}/.config/capy-web"
@@ -26,7 +26,6 @@ TOKEN="${CAPY_WEB_TOKEN:-}"
 case "${regen}" in y|Y|yes|YES) TOKEN="" ;; esac
 read -r -p "Token de Cloudflare Tunnel (CF_TUNNEL_TOKEN, opcional, ruta a http://localhost:${PORT}): " input_cf || true
 CF_TOKEN="${input_cf:-${CF_TUNNEL_TOKEN:-}}"
-read -r -p "¿Actualizar capy-web a la última versión? [y/N]: " upgrade || true
 
 {
   printf '# Generado por setup-capy-web.sh. Tratar como secreto (0600).\n'
@@ -36,9 +35,6 @@ read -r -p "¿Actualizar capy-web a la última versión? [y/N]: " upgrade || tru
 } > "${ENV_FILE}"
 chmod 600 "${ENV_FILE}"
 
-case "${upgrade}" in
-  y|Y|yes|YES) bash "${HOME}/post-script/custom-install-capy-web.sh" ;;
-esac
 
 # Reiniciar el servicio: capy-web limpia al recibir SIGTERM (subidas y estado del navegador).
 STATE_DIR="${HOME}/.post-script-state"
