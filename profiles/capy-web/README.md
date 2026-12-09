@@ -72,7 +72,7 @@ Variables reconocidas por el servicio (en `web.env` o en el entorno del contened
 | `CAPY_WEB_TOKEN` | generado | Token (al menos 16 caracteres `[A-Za-z0-9_-]`) |
 | `CF_TUNNEL_TOKEN` | — | Si está, inicia `cloudflared tunnel run` (ruta del túnel a `http://localhost:7474`) |
 
-Para fijar una versión en lugar de la última, define `CAPY_VERSION=v0.18.1` (y `CAPY_REPO` para un fork) en el entorno del contenedor o en `~/.config/capy-web/web.env`.
+Para fijar una versión en lugar de la última, define `CAPY_VERSION=v0.18.0` (y `CAPY_REPO` para un fork) en el entorno del contenedor o en `~/.config/capy-web/web.env`.
 
 ---
 
