@@ -19,3 +19,6 @@ scripts:
     when: build
   - file: firecrawl-serve.sh
     when: service
+env:
+  FIRECRAWL_CLOUD: "off"
+  BROWSER_USE_OFFLINE: "1"

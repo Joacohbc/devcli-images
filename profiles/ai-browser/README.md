@@ -38,6 +38,19 @@ devcontainer-cli workspace up
 
 ---
 
+## Solo local: nada sale a la nube
+
+La imagen fija estas variables (`env` del profile y `~/.profile` / `~/.zshenv`):
+
+| Variable | Efecto |
+|---|---|
+| `FIRECRAWL_CLOUD=off` | Firecrawl Local no deriva búsquedas ni páginas bloqueadas a Firecrawl Cloud; una página bloqueada vuelve con `"blocked": true` |
+| `BROWSER_USE_OFFLINE=1` | browser-harness no envía telemetría, feedback ni reportes a Browser Use (además de `browser-harness telemetry disable` en el build) |
+
+No uses `firecrawl-local login`, `browser-harness auth login` ni navegadores cloud.
+
+---
+
 ## ¿Qué configura automáticamente al iniciar?
 
 Al arrancar el contenedor por primera vez, el script de inicio (`setup-browser-harness-mcp.sh`) verifica la instalación de `browser-harness`, desactiva la telemetría y genera automáticamente los archivos de configuración MCP en el directorio del workspace:
@@ -53,12 +66,15 @@ De esta manera, cualquier agente que se ejecute dentro del proyecto detecta y ut
 ### Servicio automático de Chromium CDP (`9222`)
 
 En cada arranque del contenedor, el servicio `chromium-cdp.sh` (`when: service`) levanta:
-- `/usr/bin/chromium` en modo `--headless=new` escuchando CDP en `127.0.0.1:9222` con perfil persistente en `~/.config/chromium`.
+- `/usr/bin/chromium` en modo `--headless=new` escuchando CDP en `127.0.0.1:9222`.
+  - **Por defecto, sesión limpia:** perfil temporal nuevo en cada arranque (sin cookies ni logins), borrado al detenerse.
+  - **Perfil fijo:** agregá `export CHROMIUM_PROFILE_DIR=<dir>` (por ejemplo `/home/devuser/.config/chromium`) a `~/.profile` del contenedor y reiniciá con `devcontainer-cli workspace restart`. Va en `~/.profile` porque los scripts `service` arrancan con un login shell limpio y no heredan el `env` del compose.
+  - Los agentes deben preguntar sesión limpia vs. perfil determinado antes de lanzar o reconfigurar un Chromium con CDP.
 - Un puente TCP liviano en la IP interna (`eth0`) del contenedor (`<IP>:9222` → `127.0.0.1:9222`), permitiendo conectarse tanto vía `devcontainer-cli agent forward 9222` como mediante `compose.ports` (por ejemplo, `"100.x.y.z:9222:9222"` en Tailscale).
 
 ### Servicio automático de Firecrawl Local (`3002`)
 
-En cada arranque del contenedor, el servicio `firecrawl-serve.sh` (`when: service`) ejecuta `firecrawl-local serve --port 3002` en `127.0.0.1`, usando el Chromium del sistema (`FIRECRAWL_CHROME_PATH`) para renderizar páginas con JavaScript.
+En cada arranque del contenedor, el servicio `firecrawl-serve.sh` (`when: service`) ejecuta `firecrawl-local serve --port 3002` en `127.0.0.1` con `FIRECRAWL_CLOUD=off`, usando el Chromium del sistema (`FIRECRAWL_CHROME_PATH`) para renderizar páginas con JavaScript.
 
 ```bash
 # Exponer la API en el host
@@ -76,7 +92,7 @@ devcontainer-cli agent exec -- firecrawl-local scrape https://example.com --mark
 devcontainer-cli agent exec -- firecrawl-local map https://firecrawl.dev
 ```
 
-Rutas distintas de scrape, crawl, map y batch scrape (por ejemplo `/v2/search`) se reenvían a Firecrawl Cloud; desactívalo con `FIRECRAWL_CLOUD=off`.
+Solo responden scrape, crawl, map y batch scrape; el resto de rutas (por ejemplo `/v2/search`) responden `"code": "CLOUD_ONLY"` y nunca se reenvían a Firecrawl Cloud.
 
 ---
 

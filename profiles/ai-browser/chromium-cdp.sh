@@ -2,11 +2,16 @@
 set -euo pipefail
 
 CHROME_BIN="$(command -v chromium || command -v chromium-browser || command -v google-chrome)"
-USER_DATA_DIR="${HOME}/.config/chromium"
 CDP_PORT="${CDP_PORT:-9222}"
 
-mkdir -p "${USER_DATA_DIR}"
-rm -f "${USER_DATA_DIR}/SingletonLock" "${USER_DATA_DIR}/SingletonSocket" "${USER_DATA_DIR}/SingletonCookie"
+if [ -n "${CHROMIUM_PROFILE_DIR:-}" ]; then
+  USER_DATA_DIR="${CHROMIUM_PROFILE_DIR}"
+  mkdir -p "${USER_DATA_DIR}"
+  rm -f "${USER_DATA_DIR}/SingletonLock" "${USER_DATA_DIR}/SingletonSocket" "${USER_DATA_DIR}/SingletonCookie"
+else
+  USER_DATA_DIR="$(mktemp -d -t chromium-clean-XXXXXX)"
+fi
+echo "Chromium profile: ${USER_DATA_DIR}"
 
 "${CHROME_BIN}" \
   --headless=new \
@@ -18,7 +23,11 @@ rm -f "${USER_DATA_DIR}/SingletonLock" "${USER_DATA_DIR}/SingletonSocket" "${USE
   --remote-allow-origins="*" &
 CHROME_PID=$!
 
-trap 'kill "${CHROME_PID}" 2>/dev/null || true' EXIT INT TERM
+cleanup() {
+  kill "${CHROME_PID}" 2>/dev/null || true
+  if [ -z "${CHROMIUM_PROFILE_DIR:-}" ]; then rm -rf "${USER_DATA_DIR}"; fi
+}
+trap cleanup EXIT INT TERM
 
 python3 - "${CDP_PORT}" <<'PY'
 import asyncio
