@@ -150,7 +150,7 @@ jobs:
           PROFILE_NAME="${{ matrix.profile }}"
           echo "Generating build context for profile: ${PROFILE_NAME}"
 
-          ./devcontainer-cli --no-interactive --force \
+          ./devcontainer-cli workspace init --no-interactive --force \
             --workspace "${PROFILE_NAME}" \
             --mode custom \
             --profile "${PROFILE_NAME}"
