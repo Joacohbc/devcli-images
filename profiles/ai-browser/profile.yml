@@ -1,15 +1,21 @@
 id: ai-browser
-label: "Python + Chromium + Browser Harness MCP"
+label: "Python + Chromium + Browser Harness MCP + Firecrawl Local"
 modules:
   - github-cli
   - nodejs
   - pnpm
   - python
   - chrome
+  - rust
+  - c-cpp
 scripts:
   - file: install-browser-harness.sh
     when: build
   - file: setup-browser-harness-mcp.sh
     when: start
   - file: chromium-cdp.sh
+    when: service
+  - file: install-firecrawl-local.sh
+    when: build
+  - file: firecrawl-serve.sh
     when: service

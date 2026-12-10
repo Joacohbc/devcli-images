@@ -1,10 +1,10 @@
-# Imagen `ai-browser` — Python + Chromium + Browser Harness MCP
+# Imagen `ai-browser` — Python + Chromium + Browser Harness MCP + Firecrawl Local
 
-Entorno de desarrollo precompilado con **Chromium headless** y **[Browser Harness](https://pypi.org/project/browser-harness/)** preinstalado y configurado como servidor MCP (`stdio`) para agentes de IA (Claude Code, Antigravity y Cursor).
+Entorno de desarrollo precompilado con **Chromium headless** y **[Browser Harness](https://pypi.org/project/browser-harness/)** preinstalado y configurado como servidor MCP (`stdio`) para agentes de IA (Claude Code, Antigravity y Cursor), más **[Firecrawl Local](https://github.com/firecrawl/firecrawl/tree/main/apps/local)** sirviendo la API v2 de Firecrawl en el puerto `3002`.
 
 - **Imagen en GHCR:** `ghcr.io/joacohbc/ai-browser:latest`
-- **Módulos incluidos:** `github-cli`, `nodejs`, `pnpm`, `python` (`uv`), `chrome` (Chromium multi-arquitectura en `/usr/bin/chromium`)
-- **Herramienta preinstalada:** `browser-harness[mcp]` (instalado vía `uv tool` con Python 3.12)
+- **Módulos incluidos:** `github-cli`, `nodejs`, `pnpm`, `python` (`uv`), `chrome` (Chromium multi-arquitectura en `/usr/bin/chromium`), `rust`, `c-cpp`
+- **Herramientas preinstaladas:** `browser-harness[mcp]` (instalado vía `uv tool` con Python 3.12) y `firecrawl-local` (instalado vía `cargo install` desde crates.io)
 
 ---
 
@@ -44,7 +44,7 @@ Al arrancar el contenedor por primera vez, el script de inicio (`setup-browser-h
 
 | Cliente / Agente | Archivo generado | Transporte |
 |---|---|---|
-| **Claude Code** | `.claude/mcp.json` | `stdio` (`uvx --from browser-harness[mcp] browser-harness-mcp`) |
+| **Claude Code** | `.mcp.json` | `stdio` (`uvx --from browser-harness[mcp] browser-harness-mcp`) |
 | **Antigravity** | `.agent/mcp.json` | `stdio` (`uvx --from browser-harness[mcp] browser-harness-mcp`) |
 | **Cursor** | `.cursor/mcp.json` | `stdio` (`uvx --from browser-harness[mcp] browser-harness-mcp`) |
 
@@ -55,6 +55,28 @@ De esta manera, cualquier agente que se ejecute dentro del proyecto detecta y ut
 En cada arranque del contenedor, el servicio `chromium-cdp.sh` (`when: service`) levanta:
 - `/usr/bin/chromium` en modo `--headless=new` escuchando CDP en `127.0.0.1:9222` con perfil persistente en `~/.config/chromium`.
 - Un puente TCP liviano en la IP interna (`eth0`) del contenedor (`<IP>:9222` → `127.0.0.1:9222`), permitiendo conectarse tanto vía `devcontainer-cli agent forward 9222` como mediante `compose.ports` (por ejemplo, `"100.x.y.z:9222:9222"` en Tailscale).
+
+### Servicio automático de Firecrawl Local (`3002`)
+
+En cada arranque del contenedor, el servicio `firecrawl-serve.sh` (`when: service`) ejecuta `firecrawl-local serve --port 3002` en `127.0.0.1`, usando el Chromium del sistema (`FIRECRAWL_CHROME_PATH`) para renderizar páginas con JavaScript.
+
+```bash
+# Exponer la API en el host
+devcontainer-cli agent forward 3002
+
+curl -s http://localhost:3002/v2/scrape \
+  -H 'Content-Type: application/json' \
+  -d '{"url": "https://example.com", "formats": ["markdown"]}'
+```
+
+También se puede usar como CLI dentro del contenedor:
+
+```bash
+devcontainer-cli agent exec -- firecrawl-local scrape https://example.com --markdown
+devcontainer-cli agent exec -- firecrawl-local map https://firecrawl.dev
+```
+
+Rutas distintas de scrape, crawl, map y batch scrape (por ejemplo `/v2/search`) se reenvían a Firecrawl Cloud; desactívalo con `FIRECRAWL_CLOUD=off`.
 
 ---
 
@@ -96,4 +118,5 @@ Si necesitas verificar el log del script de configuración inicial o del servici
 ```bash
 devcontainer-cli agent exec -- cat ~/.post-script-state/90-custom-setup-browser-harness-mcp.sh.log
 devcontainer-cli agent exec -- cat ~/.post-script-state/custom-chromium-cdp.sh.log
+devcontainer-cli agent exec -- cat ~/.post-script-state/custom-firecrawl-serve.sh.log
 ```
